@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nataly Pania · Gestão da Clínica</title>
+<style>
+:root{--nude:#F6EEE7;--rose:#D9A9A0;--rose2:#B9776E;--cacau:#4A3A33;--dourado:#B8956A;--creme:#FBF7F3;--texto:#3B2E28;--ok:#6E8B6A;--alerta:#C98B3A;--erro:#A54F4F;}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--nude);color:var(--texto)}
+header{background:var(--cacau);color:var(--creme);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{font-family:Georgia,serif;font-weight:normal;font-size:22px;margin:0;letter-spacing:.5px}
+header h1 span{color:var(--dourado)}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:none;color:var(--creme);padding:8px 14px;font-size:15px;border-bottom:2px solid transparent;border-radius:0}
+nav button:hover{background:none;color:var(--dourado)}
+nav button.on{border-color:var(--dourado);color:var(--dourado)}
+main{padding:24px;max-width:1140px;margin:auto}
+.card{background:var(--creme);border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(74,58,51,.08);margin-bottom:20px}
+h2{font-family:Georgia,serif;font-weight:normal;color:var(--cacau);margin:0 0 14px;font-size:24px}
+h3{font-family:Georgia,serif;font-weight:normal;color:var(--cacau);margin:18px 0 8px;font-size:18px}
+form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{font-size:13px;color:var(--cacau);display:flex;flex-direction:column;gap:4px}
+label.full{grid-column:1/-1}
+input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--rose);border-radius:8px;background:#fff;color:var(--texto);width:100%}
+input[type=checkbox]{width:auto}
+textarea{min-height:70px;resize:vertical}
+button,.btn{font:inherit;background:var(--dourado);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:14px}
+button:hover{background:#A07F55}
+button.sec{background:var(--rose2)} button.sec:hover{background:#A15F57}
+button.ghost{background:transparent;color:var(--cacau);border:1px solid var(--rose);padding:6px 10px}
+button.ghost:hover{background:var(--nude)}
+button.perigo{background:var(--erro)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--nude);vertical-align:middle}
+th{color:var(--cacau);font-weight:600}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;color:#fff;white-space:nowrap}
+.b-ok{background:var(--ok)}.b-alerta{background:var(--alerta)}.b-erro{background:var(--erro)}.b-neutro{background:var(--rose2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:14px 0}
+.kpi{background:#fff;border-radius:14px;padding:16px;border-left:4px solid var(--dourado);font-size:14px;color:var(--cacau)}
+.kpi b{display:block;font-family:Georgia,serif;font-size:22px;color:var(--cacau);margin-top:4px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}
+.fotos img{width:100%;height:120px;object-fit:cover;border-radius:10px;border:2px solid var(--rose)}
+.lista{display:flex;flex-direction:column;gap:6px;max-height:520px;overflow:auto}
+.item{padding:10px 12px;border-radius:10px;background:#fff;cursor:pointer;border:1px solid transparent}
+.item.on,.item:hover{border-color:var(--dourado)}
+.linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.split{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.muted{color:#8a7a72;font-size:13px}
+.ficha{border:1px solid var(--rose);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+.ficha dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 12px;margin:10px 0;font-size:14px}
+.ficha dt{color:var(--cacau);font-weight:600}
+.ficha dd{margin:0;white-space:pre-wrap}
+details{margin-bottom:10px}
+summary{cursor:pointer;color:var(--cacau);padding:6px 0}
+.aviso{background:#FFF4E0;border-left:4px solid var(--alerta);padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nataly Pania <span>· Estética</span></h1>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+
+<script>
+const KEY = 'nataly_estetica_v1';
+const NAV = [['pacientes','Pacientes'],['agenda','Agenda'],['fin','Financeiro'],['gestao','Gestão']];
+
+const ANAM = [
+  ['queixa','Queixa principal','textarea'],
+  ['saude','Histórico de saúde','textarea'],
+  ['alergias','Alergias','text'],
+  ['medicamentos','Medicamentos em uso','text'],
+  ['gestante','Gestante ou amamentando?','select','Não,Sim,Não se aplica'],
+  ['procedimentos','Procedimentos estéticos anteriores','textarea'],
+  ['obs','Observações','textarea']
+];
+const CONS = [
+  ['procedimento','Procedimento a ser realizado','text'],
+  ['riscos','Riscos e contraindicações explicados à paciente','textarea'],
+  ['aceite','Declaro que li, entendi e concordo com o procedimento','check'],
+  ['assinatura','Nome completo (assinatura)','text'],
+  ['obs','Observações','textarea']
+];
+
+let db = load();
+let view = 'pacientes', pacId = null, busca = '', mes = hoje().slice(0,7);
+
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if(d) return d;
+  }catch(e){}
+  return {pacientes:[], agenda:[], fin:[], estoque:[], config:{emailEsteticista:'', webhook:''}};
+}
+function salvar(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(e){ alert('Armazenamento do navegador cheio. Remova algumas fotos para continuar.'); }
+  render();
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function h(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function fdate(d){ return d ? new Date(d+'T00:00').toLocaleDateString('pt-BR') : '-'; }
+function addDias(n){ const d = new Date(); d.setDate(d.getDate()+n); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+function hoje(){ return addDias(0); }
+
+function render(){
+  document.getElementById('nav').innerHTML = NAV.map(([k,l]) =>
+    `<button class="${view===k?'on':''}" onclick="ir('${k}')">${l}</button>`).join('');
+  const fn = {pacientes:vPac, agenda:vAgenda, fin:vFin, gestao:vGestao}[view];
+  document.getElementById('app').innerHTML = fn();
+}
+function ir(v){ view = v; pacId = null; render(); window.scrollTo(0,0); }
+
+/* ================= PACIENTES ================= */
+function campo([n,l,t,op]){
+  if(t==='textarea') return `<label class="full">${l}<textarea name="${n}"></textarea></label>`;
+  if(t==='select') return `<label>${l}<select name="${n}">${op.split(',').map(o=>`<option>${o}</option>`).join('')}</select></label>`;
+  if(t==='check') return `<label class="full" style="flex-direction:row;align-items:center"><input type="checkbox" name="${n}" value="Sim"> ${l}</label>`;
+  return `<label>${l}<input name="${n}"></label>`;
+}
+function labelDe(tipo,n){ const c = (tipo==='anamnese'?ANAM:CONS).find(x=>x[0]===n); return c ? c[1] : n; }
+
+function listaPacHTML(){
+  const lista = db.pacientes
+    .filter(p => p.nome.toLowerCase().includes(busca.toLowerCase()))
+    .sort((a,b) => a.nome.localeCompare(b.nome));
+  return lista.map(x => `<div class="item ${x.id===pacId?'on':''}" onclick="abrirPac('${x.id}')">
+      <b>${h(x.nome)}</b><div class="muted">${h(x.telefone||'')} · ${(x.fichas||[]).length} ficha(s)</div></div>`).join('')
+    || '<p class="muted">Nenhuma paciente encontrada.</p>';
+}
+
+function formPac(p){
+  const v = k => h(p ? (p[k]||'') : '');
+  return `<form class="grid" onsubmit="savePac(event,${p?`'${p.id}'`:'null'})">
+    <label>Nome completo<input name="nome" required value="${v('nome')}"></label>
+    <label>Telefone / WhatsApp<input name="telefone" value="${v('telefone')}"></label>
+    <label>E-mail<input type="email" name="email" value="${v('email')}"></label>
+    <label>Data de nascimento<input type="date" name="nascimento" value="${v('nascimento')}"></label>
+    <div class="full"><button>${p?'Salvar dados':'Cadastrar paciente'}</button></div>
+  </form>`;
+}
+
+function fichaForm(tipo, p){
+  const campos = (tipo==='anamnese'?ANAM:CONS).map(campo).join('');
+  return `<form class="grid" style="margin-top:10px" onsubmit="salvarFicha(event,'${p.id}','${tipo}')">
+    <label>Data<input type="date" name="data" value="${hoje()}"></label>
+    ${campos}
+    <label class="full">Fotos (antes / depois)<input type="file" name="fotos" accept="image/*" multiple></label>
+    <div class="full"><button>Salvar ficha</button></div>
+  </form>`;
+}
+
+function fichaHTML(p, f){
+  const campos = Object.entries(f.campos || {})
+    .filter(([,v]) => v)
+    .map(([k,v]) => `<dt>${h(labelDe(f.tipo,k))}</dt><dd>${h(v)}</dd>`).join('');
+  return `<div class="ficha">
+    <div class="linha">
+      <b>${f.tipo==='anamnese'?'Ficha de anamnese':'Termo de consentimento'} · ${fdate(f.data)}</b>
+      <div>
+        <button class="ghost" onclick="imprimirFicha('${p.id}','${f.id}')">Imprimir</button>
+        <button class="ghost" onclick="excluirFicha('${p.id}','${f.id}')">Excluir</button>
+      </div>
+    </div>
+    <dl>${campos || '<dt>—</dt><dd class="muted">Sem respostas preenchidas</dd>'}</dl>
+    ${(f.fotos||[]).length ? `<div class="fotos">${f.fotos.map(s=>`<img src="${s}" alt="foto da ficha">`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function vPac(){
+  const p = db.pacientes.find(x => x.id === pacId);
+  const esquerda = `<div class="card">
+    <h2>Pacientes</h2>
+    <input placeholder="Buscar por nome..." value="${h(busca)}"
+      oninput="busca=this.value;document.getElementById('lista-pac').innerHTML=listaPacHTML()" style="margin-bottom:10px">
+    <div class="lista" id="lista-pac">${listaPacHTML()}</div>
+  </div>`;
+
+  let direita;
+  if(!p){
+    direita = `<div class="card"><h2>Nova paciente</h2>${formPac(null)}</div>
+      <p class="muted">Selecione uma paciente na lista para ver e criar fichas.</p>`;
+  } else {
+    const fichas = [...(p.fichas||[])].sort((a,b) => (b.data||'').localeCompare(a.data||''));
+    direita = `
+    <div class="card">
+      <div class="linha"><h2>${h(p.nome)}</h2>
+        <button class="perigo" onclick="excluirPac('${p.id}')">Excluir paciente</button></div>
+      <details><summary>Dados da paciente</summary>${formPac(p)}</details>
+    </div>
+    <div class="card">
+      <h2>Fichas</h2>
+      <details><summary><b>+ Nova ficha de anamnese</b></summary>${fichaForm('anamnese',p)}</details>
+      <details><summary><b>+ Novo termo de consentimento</b></summary>${fichaForm('consentimento',p)}</details>
+      <h3>Fichas salvas</h3>
+      ${fichas.map(f => fichaHTML(p,f)).join('') || '<p class="muted">Nenhuma ficha ainda.</p>'}
+    </div>`;
+  }
+  return `<div class="split">${esquerda}<div>${direita}</div></div>`;
+}
+
+function abrirPac(id){ pacId = id; render(); }
+
+function savePac(e, id){
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  if(id){ Object.assign(db.pacientes.find(x=>x.id===id), d); }
+  else { db.pacientes.push({id:uid(), fichas:[], ...d}); }
+  salvar();
+}
+
+function excluirPac(id){
+  if(!confirm('Excluir a paciente e todas as fichas dela?')) return;
+  db.pacientes = db.pacientes.filter(x => x.id !== id);
+  pacId = null; salvar();
+}
+
+function redimensionar(file){
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, 900 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = img.width * s; c.height = img.height * s;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.75));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+async function salvarFicha(e, pid, tipo){
+  e.preventDefault();
+  const f = e.target;
+  const dados = Object.fromEntries(new FormData(f));
+  const data = dados.data;
+  const campos = {...dados}; delete campos.data; delete campos.fotos;
+  const arquivos = [...f.fotos.files].filter(x => x.type.startsWith('image/'));
+  const fotos = await Promise.all(arquivos.map(redimensionar));
+  const p = db.pacientes.find(x => x.id === pid);
+  p.fichas = p.fichas || [];
+  p.fichas.push({id:uid(), tipo, data, campos, fotos});
+  salvar();
+}
+
+function excluirFicha(pid, fid){
+  if(!confirm('Excluir esta ficha?')) return;
+  const p = db.pacientes.find(x => x.id === pid);
+  p.fichas = p.fichas.filter(f => f.id !== fid);
+  salvar();
+}
+
+function imprimirFicha(pid, fid){
+  const p = db.pacientes.find(x => x.id === pid);
+  const f = p.fichas.find(x => x.id === fid);
+  const campos = Object.entries(f.campos||{}).filter(([,v])=>v)
+    .map(([k,v]) => `<p><b>${h(labelDe(f.tipo,k))}:</b> ${h(v)}</p>`).join('');
+  const fotos = (f.fotos||[]).map(s => `<img src="${s}" style="width:45%;margin:4px;border-radius:8px">`).join('');
+  const w = window.open('', '_blank');
+  if(!w){ alert('Permita pop-ups para imprimir.'); return; }
+  w.document.write(`<html><head><title>${h(p.nome)}</title>
+    <style>body{font-family:Georgia,serif;color:#3B2E28;padding:30px}h1{color:#4A3A33;font-weight:normal}</style></head>
+    <body><h1>Nataly Pania · Estética</h1>
+    <h2>${f.tipo==='anamnese'?'Ficha de anamnese':'Termo de consentimento'}</h2>
+    <p><b>Paciente:</b> ${h(p.nome)} · <b>Data:</b> ${fdate(f.data)}</p>
+    ${campos}<div>${fotos}</div>
+    <script>window.onload=()=>print()<\/script></body></html>`);
+  w.document.close();
+}
+
+/* ================= AGENDA ================= */
+function statusAg(s){
+  return {agendado:'<span class="badge b-neutro">Agendado</span>',
+          realizado:'<span class="badge b-ok">Realizado</span>',
+          cancelado:'<span class="badge b-erro">Cancelado</span>'}[s] || s;
+}
+
+function vAgenda(){
+  const itens = [...db.agenda].sort((a,b) => (a.data+a.hora).localeCompare(b.data+b.hora));
+  const amanha = addDias(1);
+  const qtdAmanha = db.agenda.filter(a => a.data===amanha && a.status==='agendado').length;
+  return `
+  <div class="card">
+    <h2>Agendar atendimento</h2>
+    <form class="grid" onsubmit="novoAgendamento(event)">
+      <label>Paciente<input name="nome" list="pacs" required></label>
+      <datalist id="pacs">${db.pacientes.map(p=>`<option value="${h(p.nome)}">`).join('')}</datalist>
+      <label>E-mail da cliente<input type="email" name="email"></label>
+      <label>Procedimento<input name="proc" required></label>
+      <label>Data<input type="date" name="data" value="${hoje()}" required></label>
+      <label>Horário<input type="time" name="hora" required></label>
+      <label>Valor (R$)<input type="number" step="0.01" name="valor" value="0"></label>
+      <label>Status<select name="status"><option value="agendado">Agendado</option><option value="realizado">Realizado</option><option value="cancelado">Cancelado</option></select></label>
+      <div class="full"><button>Agendar</button> <span class="muted">Se houver e-mail, a confirmação é enviada à cliente e à esteticista.</span></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="linha">
+      <h2>Atendimentos</h2>
+      <button class="sec" onclick="lembretesAmanha()">Enviar lembretes de amanhã (${qtdAmanha})</button>
+    </div>
+    <table>
+      <tr><th>Data</th><th>Hora</th><th>Paciente</th><th>Procedimento</th><th>Status</th><th></th></tr>
+      ${itens.map(a => `<tr>
+        <td>${fdate(a.data)}</td><td>${h(a.hora)}</td><td>${h(a.nome)}</td><td>${h(a.proc)}</td>
+        <td>${statusAg(a.status)}</td>
+        <td style="white-space:nowrap">
+          ${a.status==='agendado' ? `<button class="ghost" onclick="enviarEmail('${a.id}','lembrete')">Lembrete</button>
+          <button class="ghost" onclick="mudaStatus('${a.id}','realizado')">Realizado</button>
+          <button class="ghost" onclick="mudaStatus('${a.id}','cancelado')">Cancelar</button>` : ''}
+          <button class="ghost" onclick="excluirAg('${a.id}')">Excluir</button>
+        </td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhum atendimento agendado.</td></tr>'}
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Automação de e-mail</h2>
+    <div class="aviso">Envio automático exige um webhook (Make, Zapier ou similar), que recebe os dados e dispara o e-mail. Sem webhook, os botões abrem seu app de e-mail com o texto pronto.</div>
+    <form class="grid" onsubmit="salvarConfig(event)">
+      <label>E-mail da esteticista (recebe cópia)<input type="email" name="emailEsteticista" value="${h(db.config.emailEsteticista)}"></label>
+      <label>URL do webhook (opcional)<input name="webhook" value="${h(db.config.webhook)}" placeholder="https://hook.make.com/..."></label>
+      <div class="full"><button class="sec">Salvar configurações</button></div>
+    </form>
+  </div>`;
+}
+
+function novoAgendamento(e){
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  const a = {id:uid(), ...d, valor:Number(d.valor)||0, finGerado:false};
+  const pac = db.pacientes.find(p => p.nome === d.nome);
+  if(pac) a.pacienteId = pac.id;
+  db.agenda.push(a);
+  if(a.status==='realizado') lancarEntrada(a);
+  salvar();
+  if(a.status==='agendado' && (a.email || db.config.webhook)) enviarEmail(a.id,'confirmacao');
+}
+
+function mudaStatus(id, s){
+  const a = db.agenda.find(x => x.id===id);
+  a.status = s;
+  if(s==='realizado') lancarEntrada(a);
+  salvar();
+}
+
+function lancarEntrada(a){
+  if(a.finGerado || !a.valor) return;
+  db.fin.push({id:uid(), tipo:'entrada', desc:`${a.proc} · ${a.nome}`, valor:a.valor, data:a.data, cat:'Atendimento'});
+  a.finGerado = true;
+}
+
+function excluirAg(id){
+  if(!confirm('Excluir este agendamento?')) return;
+  db.agenda = db.agenda.filter(x => x.id!==id); salvar();
+}
+
+function enviarEmail(id, tipo){
+  const a = db.agenda.find(x => x.id===id);
+  const cc = db.config.emailEsteticista;
+  const titulo = tipo==='lembrete' ? 'Lembrete' : 'Confirmação';
+  const assunto = `${titulo} de atendimento · ${fdate(a.data)} às ${a.hora}`;
+  const corpo = `Olá, ${a.nome}!\n\n${tipo==='lembrete' ? 'Passando para lembrar do seu atendimento.' : 'Seu atendimento está confirmado.'}\n\nProcedimento: ${a.proc}\nData: ${fdate(a.data)}\nHorário: ${a.hora}\n\nQualquer dúvida, é só responder este e-mail.\n\nNataly Pania · Estética`;
+
+  if(db.config.webhook){
+    fetch(db.config.webhook, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({tipo, para_cliente:a.email, para_esteticista:cc, assunto, corpo, agendamento:a})
+    }).then(() => alert('E-mail enviado pelo webhook.'))
+      .catch(() => alert('Falha ao chamar o webhook. Confira a URL.'));
+    return;
+  }
+  if(!a.email){ alert('Esta cliente não tem e-mail cadastrado.'); return; }
+  const p = new URLSearchParams();
+  if(cc) p.set('cc', cc);
+  p.set('subject', assunto);
+  p.set('body', corpo);
+  window.location.href = `mailto:${encodeURIComponent(a.email)}?${p.toString().replace(/\+/g,'%20')}`;
+}
+
+function lembretesAmanha(){
+  const amanha = addDias(1);
+  const lista = db.agenda.filter(a => a.data===amanha && a.status==='agendado');
+  if(!lista.length){ alert('Nenhum atendimento agendado para amanhã.'); return; }
+  if(!db.config.webhook){
+    alert('Para enviar em lote, configure o webhook na seção de automação. Sem ele, use o botão "Lembrete" de cada atendimento.');
+    return;
+  }
+  lista.forEach(a => enviarEmail(a.id,'lembrete'));
+}
+
+function salvarConfig(e){
+  e.preventDefault();
+  db.config = Object.fromEntries(new FormData(e.target));
+  salvar();
+}
+
+/* ================= FINANCEIRO ================= */
+function soma(arr, tipo){ return arr.filter(f => f.tipo===tipo).reduce((s,f) => s + Number(f.valor), 0); }
+
+function vFin(){
+  const doMes = db.fin.filter(f => f.data && f.data.startsWith(mes));
+  const ent = soma(doMes,'entrada'), sai = soma(doMes,'saida'), lucro = ent - sai;
+  return `
+  <div class="card">
+    <h2>Lançar movimentação</h2>
+    <form class="grid" onsubmit="novaMov(event)">
+      <label>Tipo<select name="tipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
+      <label>Data<input type="date" name="data" value="${hoje()}" required></label>
+      <label>Descrição<input name="desc" required></label>
+      <label>Categoria<input name="cat" placeholder="Ex.: Produtos, Aluguel, Marketing"></label>
+      <label>Valor (R$)<input type="number" step="0.01" name="valor" required></label>
+      <div class="full"><button>Lançar</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="linha">
+      <h2>Resumo do mês</h2>
+      <label style="flex-direction:row;align-items:center;gap:8px">Mês
+        <input type="month" value="${mes}" style="width:auto" onchange="mes=this.value;render()"></label>
+    </div>
+    <div class="cards">
+      <div class="kpi">Entradas<b style="color:var(--ok)">${fmt(ent)}</b></div>
+      <div class="kpi">Saídas<b style="color:var(--erro)">${fmt(sai)}</b></div>
+      <div class="kpi">Lucro<b style="color:${lucro>=0?'var(--ok)':'var(--erro)'}">${fmt(lucro)}</b></div>
+    </div>
+    <table>
+      <tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th style="text-align:right">Valor</th><th></th></tr>
+      ${[...doMes].sort((a,b)=>b.data.localeCompare(a.data)).map(f => `<tr>
+        <td>${fdate(f.data)}</td><td>${h(f.desc)}</td><td>${h(f.cat||'-')}</td>
+        <td>${f.tipo==='entrada'?'<span class="badge b-ok">Entrada</span>':'<span class="badge b-erro">Saída</span>'}</td>
+        <td style="text-align:right">${fmt(f.valor)}</td>
+        <td><button class="ghost" onclick="excluirMov('${f.id}')">Excluir</button></td></tr>`).join('')
+        || '<tr><td colspan="6" class="muted">Sem movimentações neste mês.</td></tr>'}
+    </table>
+  </div>`;
+}
+
+function novaMov(e){
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  db.fin.push({id:uid(), tipo:d.tipo, data:d.data, desc:d.desc, cat:d.cat, valor:Number(d.valor)});
+  mes = d.data.slice(0,7);
+  salvar();
+}
+function excluirMov(id){
+  if(!confirm('Excluir esta movimentação?')) return;
+  db.fin = db.fin.filter(f => f.id!==id); salvar();
+}
+
+/* ================= GESTÃO / ESTOQUE ================= */
+function statusProd(p){
+  if(p.validade && p.validade < hoje()) return ['b-erro','Vencido'];
+  if(p.validade && p.validade <= addDias(60)) return ['b-alerta','Vence em 60 dias'];
+  if(Number(p.qtd) <= Number(p.min)) return ['b-alerta','Estoque baixo'];
+  return ['b-ok','OK'];
+}
+
+function vGestao(){
+  const est = [...db.estoque].sort((a,b) => (a.validade||'9999').localeCompare(b.validade||'9999'));
+  const vencidos = est.filter(p => p.validade && p.validade < hoje()).length;
+  const breve = est.filter(p => p.validade && p.validade >= hoje() && p.validade <= addDias(60)).length;
+  const baixo = est.filter(p => Number(p.qtd) <= Number(p.min)).length;
+  const valor = est.reduce((s,p) => s + Number(p.qtd)*Number(p.custo||0), 0);
+  return `
+  <div class="cards">
+    <div class="kpi">Produtos<b>${est.length}</b></div>
+    <div class="kpi">Vencidos<b style="color:var(--erro)">${vencidos}</b></div>
+    <div class="kpi">Vencem em 60 dias<b style="color:var(--alerta)">${breve}</b></div>
+    <div class="kpi">Estoque baixo<b style="color:var(--alerta)">${baixo}</b></div>
+    <div class="kpi">Valor em estoque<b>${fmt(valor)}</b></div>
+  </div>
+  <div class="card">
+    <h2>Novo produto</h2>
+    <form class="grid" onsubmit="novoProd(event)">
+      <label>Produto<input name="nome" required></label>
+      <label>Categoria<input name="cat" placeholder="Ex.: Cosmético, Descartável"></label>
+      <label>Lote<input name="lote"></label>
+      <label>Validade<input type="date" name="validade"></label>
+      <label>Quantidade<input type="number" min="0" name="qtd" value="0"></label>
+      <label>Estoque mínimo<input type="number" min="0" name="min" value="1"></label>
+      <label>Custo unitário (R$)<input type="number" step="0.01" min="0" name="custo" value="0"></label>
+      <div class="full"><button>Cadastrar produto</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Estoque</h2>
+    <table>
+      <tr><th>Produto</th><th>Categoria</th><th>Lote</th><th>Validade</th><th>Qtd</th><th>Mín.</th><th>Situação</th><th></th></tr>
+      ${est.map(p => { const [c,t] = statusProd(p); return `<tr>
+        <td><b>${h(p.nome)}</b></td><td>${h(p.cat||'-')}</td><td>${h(p.lote||'-')}</td>
+        <td>${fdate(p.validade)}</td><td>${p.qtd}</td><td>${p.min}</td>
+        <td><span class="badge ${c}">${t}</span></td>
+        <td style="white-space:nowrap">
+          <button class="ghost" onclick="movEst('${p.id}',-1)">−1</button>
+          <button class="ghost" onclick="movEst('${p.id}',1)">+1</button>
+          <button class="ghost" onclick="excluirProd('${p.id}')">Excluir</button>
+        </td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">Nenhum produto cadastrado.</td></tr>'}
+    </table>
+  </div>`;
+}
+
+function novoProd(e){
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  db.estoque.push({id:uid(), nome:d.nome, cat:d.cat, lote:d.lote, validade:d.validade,
+    qtd:Number(d.qtd)||0, min:Number(d.min)||0, custo:Number(d.custo)||0});
+  salvar();
+}
+function movEst(id, delta){
+  const p = db.estoque.find(x => x.id===id);
+  p.qtd = Math.max(0, Number(p.qtd) + delta);
+  salvar();
+}
+function excluirProd(id){
+  if(!confirm('Excluir este produto do estoque?')) return;
+  db.estoque = db.estoque.filter(x => x.id!==id); salvar();
+}
+
+render();
+</script>
+</body>
+</html>
